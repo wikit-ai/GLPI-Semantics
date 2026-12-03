@@ -8,7 +8,7 @@
 
 use Glpi\Plugin\Hooks;
 
-define('PLUGIN_WIKITSEMANTICS_VERSION', '2.2.0');
+define('PLUGIN_WIKITSEMANTICS_VERSION', '2.3.0');
 // Minimal GLPI version, inclusive
 define("PLUGIN_WIKITSEMANTICS_MIN_GLPI_VERSION", "11.0.0");
 // Maximum GLPI version, exclusive

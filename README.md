@@ -23,7 +23,7 @@ This plugin enables users to find in natural language a answer to tickets, conte
 - Support for GLPI 10.0+ and 11.0+
 - Real-time streaming responses (GLPI 11+)
 - Multiple integration points: Followups, Solutions, and Tasks
-- Answer suggestions based on the whole public conversation of the ticket (private followups and tasks are never sent)
+- Answer suggestions based on the whole conversation of the ticket, private followups and tasks included (marked as internal notes)
 - Classic and workflow Wikit Semantics applications: the Application IDs are entered the same way, the type of each application is detected on the first call and kept in the GLPI cache (quoted sources are only available for classic applications)
 - Knowledge Base articles generated from tickets
 - Editor AI assistant (correction, formatting, translation): magic wand in the rich text editors
@@ -65,11 +65,11 @@ This plugin enables users to find in natural language a answer to tickets, conte
 ## Installation
 
 1. Download the archive of the version matching your GLPI version from the
-   [GitHub releases](https://github.com/wikit-ai/GLPI-Semantics/releases), e.g. `wikitsemantics-2.2.0.tar.bz2` for GLPI 11
+   [GitHub releases](https://github.com/wikit-ai/GLPI-Semantics/releases), e.g. `wikitsemantics-2.3.0.tar.bz2` for GLPI 11
 2. Extract it in the `plugins/` directory of GLPI (the folder must be named `wikitsemantics`):
    ```bash
    cd /path/to/glpi/plugins
-   tar -xjf wikitsemantics-2.2.0.tar.bz2
+   tar -xjf wikitsemantics-2.3.0.tar.bz2
    ```
 3. Go to **Setup > Plugins**, then **Install** and **Activate** *Wikit Semantics*
 4. Open the plugin configuration (**Setup > Plugins > Wikit Semantics**) and enter your credentials
@@ -106,10 +106,13 @@ Quoted sources (**Sources** button) are only available for classic applications.
 
 ### Context sent for the answer suggestion
 
-The whole public conversation of the ticket is sent to the application: title, description, then the
+The whole conversation of the ticket is sent to the application: title, description, then the
 followups, tasks and solutions in chronological order, with their author and date. **Private followups
-and tasks are never sent**, so that internal notes cannot end up in an answer to the requester. Beyond
-20,000 characters, the oldest messages are omitted (the title and the description are always kept).
+and tasks are sent too**, when the technician is allowed to see them (GLPI rights "See private
+followups / tasks"), marked as internal notes not visible to the requester: the prompt of the
+application should keep their content out of the answers to the requester, and the technician
+reviews the suggestion before sending it. Beyond 20,000 characters, the oldest messages are omitted
+(the title and the description are always kept).
 
 ### Rights
 

@@ -61,7 +61,7 @@ if (!$ticket->canViewItem()) {
     return;
 }
 
-// Whole public conversation of the ticket, as context for the application
+// Whole conversation of the ticket (private notes included when the user can see them), as context for the application
 $generateAnswer = new PluginWikitsemanticsGenerateAnswer();
 $ticketContent = $generateAnswer->getTicketConversation($ticketId);
 

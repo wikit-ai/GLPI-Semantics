@@ -44,13 +44,14 @@ class PluginWikitsemanticsGenerateAnswer extends CommonDBTM
    }
 
     /**
-     * Whole public conversation of a ticket, sent to the answer suggestion application as context:
+     * Whole conversation of a ticket, sent to the answer suggestion application as context:
      * title, description, then the followups, tasks and solutions in chronological order, with
      * their author and date.
      *
-     * Private followups and tasks are never included, so that internal notes cannot end up in an
-     * answer sent to the requester. When the conversation is too long, the oldest messages are
-     * omitted (the title and the description are always kept).
+     * Private followups and tasks are included only when the current user can see them (GLPI
+     * rights), and are marked as internal notes not visible to the requester. When the
+     * conversation is too long, the oldest messages are omitted (the title and the description
+     * are always kept).
      *
      * @param int $ticketId  Ticket ID
      * @param int $maxLength Maximum length of the conversation, in characters
@@ -117,8 +118,8 @@ class PluginWikitsemanticsGenerateAnswer extends CommonDBTM
    }
 
     /**
-     * Public followups, tasks and solutions of a ticket that the current user can see, formatted
-     * and in chronological order
+     * Followups, tasks and solutions of a ticket that the current user can see, formatted and in
+     * chronological order
      *
      * @return string[]
      */
@@ -129,21 +130,21 @@ class PluginWikitsemanticsGenerateAnswer extends CommonDBTM
        $items = [];
 
        $followup = new ITILFollowup();
-      foreach ($followup->find(['itemtype' => Ticket::class, 'items_id' => $ticketId, 'is_private' => 0]) as $row) {
+      foreach ($followup->find(['itemtype' => Ticket::class, 'items_id' => $ticketId]) as $row) {
           // Same as getFromDB() without reading again the row already loaded by find()
           $followup->getFromResultSet($row);
           $followup->post_getFromDB();
          if ($followup->canViewItem()) {
-             $items[] = $this->toConversationItem('Followup', $row, 'date');
+             $items[] = $this->toConversationItem($this->describeType('Followup', $row), $row, 'date');
          }
       }
 
        $task = new TicketTask();
-      foreach ($task->find(['tickets_id' => $ticketId, 'is_private' => 0]) as $row) {
+      foreach ($task->find(['tickets_id' => $ticketId]) as $row) {
           $task->getFromResultSet($row);
           $task->post_getFromDB();
          if ($task->canViewItem()) {
-             $items[] = $this->toConversationItem('Task', $row, 'date');
+             $items[] = $this->toConversationItem($this->describeType('Task', $row), $row, 'date');
          }
       }
 
@@ -195,6 +196,19 @@ class PluginWikitsemanticsGenerateAnswer extends CommonDBTM
            'users_id' => $this->toInt($row['users_id'] ?? null),
            'content'  => $this->toString($row['content'] ?? null),
        ];
+   }
+
+    /**
+     * Type of a followup or a task, marked as an internal note when it is private
+     *
+     * @param array $row Followup or task row
+     */
+   private function describeType(string $type, array $row): string {
+      if ($this->toInt($row['is_private'] ?? null) === 0) {
+          return $type;
+      }
+
+       return sprintf('Private %s (internal note, not visible to the requester)', strtolower($type));
    }
 
    private function toString(mixed $value): string {
