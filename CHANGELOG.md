@@ -3,6 +3,11 @@
 All notable changes to the Wikit Semantics plugin will be documented in this file.
 
 
+## [3.2.0] - 2026-12-03
+
+### Changed
+- Ticket answer suggestion: private followups and tasks are now sent with the rest of the conversation, when the current user is allowed to see them, marked as internal notes not visible to the requester
+
 ## [3.1.0] - 2026-11-19
 
 ### Added

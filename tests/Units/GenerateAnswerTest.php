@@ -35,6 +35,7 @@ use ITILFollowup;
 use ITILSolution;
 use Ticket;
 use TicketTask;
+use User;
 
 final class GenerateAnswerTest extends DbTestCase
 {
@@ -86,6 +87,8 @@ final class GenerateAnswerTest extends DbTestCase
             'content'    => 'Internal note: vendor contract expired',
             'is_private' => 1,
             'date'       => '2026-11-10 11:00:00',
+            // Written by another user: visible only with the right to see the private followups
+            'users_id'   => getItemByTypeName(User::class, 'tech', true),
         ]);
         $this->createItem(ITILSolution::class, [
             'itemtype' => Ticket::class,
@@ -106,8 +109,9 @@ final class GenerateAnswerTest extends DbTestCase
         $this->assertStringStartsWith('Ticket title: Printer is down', $conversation);
         $this->assertStringContainsString('The printer **blinks**', $conversation);
         $this->assertStringContainsString('Toner replaced and printer restarted', $conversation);
-        // Private messages must never end up in an answer sent to the requester
-        $this->assertStringNotContainsString('Internal note', $conversation);
+        // Private messages are sent, marked as internal notes
+        $this->assertStringContainsString('Private followup (internal note, not visible to the requester) — ', $conversation);
+        $this->assertStringContainsString('Internal note: vendor contract expired', $conversation);
         // Chronological order, whatever the type of the message
         $taskPos = strpos($conversation, 'Replaced the toner');
         $followupPos = strpos($conversation, 'Did you restart it?');
@@ -137,7 +141,23 @@ final class GenerateAnswerTest extends DbTestCase
         $this->assertStringContainsString('The printer **blinks**', $conversation);
         $this->assertStringContainsString('Toner replaced and printer restarted', $conversation);
         $this->assertStringNotContainsString('Replaced the toner', $conversation);
-        $this->assertStringContainsString('[2 older messages omitted]', $conversation);
+        $this->assertStringContainsString('[3 older messages omitted]', $conversation);
+    }
+
+    public function testGetTicketConversationWithoutTheRightToSeePrivateFollowups(): void
+    {
+        $ticket = $this->createTicketWithConversation();
+        $profile = $_SESSION['glpiactiveprofile'];
+        $this->assertIsArray($profile);
+        $this->assertIsInt($profile['followup']);
+        $profile['followup'] &= ~ITILFollowup::SEEPRIVATE;
+        $_SESSION['glpiactiveprofile'] = $profile;
+
+        $conversation = (new GenerateAnswer())->getTicketConversation($ticket->getID());
+
+        $this->assertIsString($conversation);
+        $this->assertStringContainsString('Did you restart it?', $conversation);
+        $this->assertStringNotContainsString('Internal note', $conversation);
     }
 
     public function testGetTicketConversationOfAnUnknownTicket(): void
