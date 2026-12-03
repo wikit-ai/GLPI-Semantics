@@ -88,7 +88,7 @@ return new StreamedResponse(static function () {
     }
 
     $generateAnswer = new GenerateAnswer();
-    // Whole public conversation of the ticket, as context for the application
+    // Whole conversation of the ticket (private notes included when the user can see them), as context for the application
     $ticketContent = $generateAnswer->getTicketConversation($ticketId);
 
     if (!$ticketContent) {

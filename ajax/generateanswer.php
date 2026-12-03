@@ -83,7 +83,7 @@ if (isset($_POST['ticketId'])) {
     }
 
     $generateAnswer = new GenerateAnswer();
-    // Whole public conversation of the ticket, as context for the application
+    // Whole conversation of the ticket (private notes included when the user can see them), as context for the application
     $ticketContent = $generateAnswer->getTicketConversation($ticketId);
 
     // Release the session lock: the other requests of the user must not wait for the API answer
