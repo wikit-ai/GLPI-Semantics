@@ -105,8 +105,11 @@ return new StreamedResponse(static function () {
     $config = Config::getConfig();
 
     // Call streaming API
+    $doneData = [];
     try {
         $config->streamAPIAnswer(['query' => $ticketContent]);
+        // Known once the application has answered: no Sources button for the workflow applications
+        $doneData['sourcesAvailable'] = $config->hasQuotedSources();
     } catch (Exception $exception) {
         echo "event: error\n";
         echo "data: " . json_encode(['error' => $exception->getMessage()]) . "\n\n";
@@ -115,7 +118,7 @@ return new StreamedResponse(static function () {
 
     // Close connection
     echo "event: done\n";
-    echo "data: {}\n\n";
+    echo "data: " . json_encode((object) $doneData) . "\n\n";
     flush();
 }, 200, [
     'Content-Type'      => 'text/event-stream',

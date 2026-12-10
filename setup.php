@@ -36,7 +36,7 @@ use GlpiPlugin\Wikitsemantics\Knowledgebase;
 use GlpiPlugin\Wikitsemantics\Profile;
 
 /** @phpstan-ignore theCodingMachineSafe.function (safe to assume this isn't already defined) */
-define('PLUGIN_WIKITSEMANTICS_VERSION', '3.2.0');
+define('PLUGIN_WIKITSEMANTICS_VERSION', '3.2.1');
 // Minimal GLPI version, inclusive
 /** @phpstan-ignore theCodingMachineSafe.function (safe to assume this isn't already defined) */
 define("PLUGIN_WIKITSEMANTICS_MIN_GLPI_VERSION", "12.0.0");

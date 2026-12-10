@@ -416,6 +416,8 @@
 
             let accumulatedText = '';
             let queryId = null;
+            // Sent with the end of the stream: false for the workflow applications, which have no quoted sources
+            let sourcesAvailable = true;
             let spinnerTimeout = null;
             let spinnerVisible = true;
 
@@ -478,8 +480,8 @@
                             btnContainer.appendChild(btnAdd);
                             btnContainer.appendChild(btnClose);
 
-                            // Sources button — only if we have a queryId
-                            if (queryId) {
+                            // Sources button — only if we have a queryId and the application has quoted sources
+                            if (queryId && sourcesAvailable) {
                                 const btnSources = document.createElement('button');
                                 btnSources.className = 'btn btn-outline-info';
                                 btnSources.innerHTML = '<i class="ti ti-book me-1"></i>Sources';
@@ -528,6 +530,9 @@
                                     const data = JSON.parse(line.substring(6));
                                     if (data.queryId && !queryId) {
                                         queryId = data.queryId;
+                                    }
+                                    if (data.sourcesAvailable === false) {
+                                        sourcesAvailable = false;
                                     }
                                     if (data.chunk) {
                                         accumulatedText += data.chunk;

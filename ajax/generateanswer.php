@@ -89,7 +89,8 @@ if (isset($_POST['ticketId'])) {
     // Release the session lock: the other requests of the user must not wait for the API answer
     Session::writeClose();
 
-    $apiResult = $ticketContent ? Config::getConfig()->getAPIAnswer(['query' => $ticketContent]) : false;
+    $config = Config::getConfig();
+    $apiResult = $ticketContent ? $config->getAPIAnswer(['query' => $ticketContent]) : false;
 
     $answer = null;
     $encodedResult = '';
@@ -100,7 +101,8 @@ if (isset($_POST['ticketId'])) {
 
     TemplateRenderer::getInstance()->display('@wikitsemantics/answer_result.html.twig', [
         'answer'         => $answer,
-        'query_id'       => $apiResult['queryId'] ?? '',
+        // Without queryId, no Sources button: quoted sources are not available for the workflow applications
+        'query_id'       => $apiResult && $config->hasQuotedSources() ? ($apiResult['queryId'] ?? '') : '',
         'encoded_result' => $encodedResult,
         'item_type'      => $itemType,
     ]);
