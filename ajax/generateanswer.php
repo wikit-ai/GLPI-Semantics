@@ -80,7 +80,8 @@ if (isset($_POST['ticketId'])) {
 
        if ($apiResult) {
            $answer = Glpi\RichText\RichText::getSafeHtml(nl2br($apiResult['answer']));
-           $queryId = $apiResult['queryId'] ?? '';
+           // Without queryId, no Sources button: quoted sources are not available for the workflow applications
+           $queryId = $config->hasQuotedSources() ? ($apiResult['queryId'] ?? '') : '';
 
            echo "<div id='divanswer'>";
            echo $answer;

@@ -65,11 +65,11 @@ This plugin enables users to find in natural language a answer to tickets, conte
 ## Installation
 
 1. Download the archive of the version matching your GLPI version from the
-   [GitHub releases](https://github.com/wikit-ai/GLPI-Semantics/releases), e.g. `wikitsemantics-2.3.0.tar.bz2` for GLPI 11
+   [GitHub releases](https://github.com/wikit-ai/GLPI-Semantics/releases), e.g. `wikitsemantics-2.3.1.tar.bz2` for GLPI 11
 2. Extract it in the `plugins/` directory of GLPI (the folder must be named `wikitsemantics`):
    ```bash
    cd /path/to/glpi/plugins
-   tar -xjf wikitsemantics-2.3.0.tar.bz2
+   tar -xjf wikitsemantics-2.3.1.tar.bz2
    ```
 3. Go to **Setup > Plugins**, then **Install** and **Activate** *Wikit Semantics*
 4. Open the plugin configuration (**Setup > Plugins > Wikit Semantics**) and enter your credentials
@@ -102,7 +102,7 @@ classic one fails (the classic API answers with an error 500 for a workflow appl
 that answers is kept in the GLPI cache for 24 hours, so the next calls go directly to the right API.
 An application that changes of type is detected again automatically.
 
-Quoted sources (**Sources** button) are only available for classic applications.
+Quoted sources (**Sources** button) are only available for classic applications: the button is not displayed for workflow applications.
 
 ### Context sent for the answer suggestion
 

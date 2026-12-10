@@ -82,8 +82,11 @@ Session::writeClose();
 $config = PluginWikitsemanticsConfig::getConfig();
 
 // Call streaming API
+$doneData = [];
 try {
     $config->streamAPIAnswer(['query' => $ticketContent]);
+    // Known once the application has answered: no Sources button for the workflow applications
+    $doneData['sourcesAvailable'] = $config->hasQuotedSources();
 } catch (\Exception $e) {
     echo "event: error\n";
     echo "data: " . json_encode(['error' => $e->getMessage()]) . "\n\n";
@@ -97,5 +100,5 @@ flush();
 
 // Close connection
 echo "event: done\n";
-echo "data: {}\n\n";
+echo "data: " . json_encode((object) $doneData) . "\n\n";
 flush();
