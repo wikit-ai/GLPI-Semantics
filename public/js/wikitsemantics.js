@@ -349,9 +349,10 @@
         showModal() {
             let modalElement = document.getElementById('popupAnswer');
 
-            // If modal doesn't exist, inject it now from global variable
-            if (!modalElement && window.wikitSemanticsModalHTML) {
-                document.body.insertAdjacentHTML('beforeend', window.wikitSemanticsModalHTML);
+            // If modal doesn't exist, inject it now from the template rendered with the button
+            const modalTemplate = document.getElementById('wikitsemantics-modal-template');
+            if (!modalElement && modalTemplate) {
+                document.body.appendChild(modalTemplate.content.cloneNode(true));
                 modalElement = document.getElementById('popupAnswer');
             }
 
@@ -359,7 +360,7 @@
                 const modal = new bootstrap.Modal(modalElement);
                 modal.show();
             } else {
-                console.error('[WikitSemantics] Modal element #popupAnswer not found in DOM and no global HTML available');
+                console.error('[WikitSemantics] Modal element #popupAnswer not found in DOM and no template available');
             }
         }
 
