@@ -26,12 +26,10 @@
  #}
 
 {% if with_modal %}
-    {% set modal_html %}{{ include('@wikitsemantics/answer_modal.html.twig') }}{% endset %}
-    <script>
-        if (typeof window.wikitSemanticsModalHTML === 'undefined') {
-            window.wikitSemanticsModalHTML = {{ modal_html|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_APOS') b-or constant('JSON_HEX_QUOT') b-or constant('JSON_HEX_AMP'))|raw }};
-        }
-    </script>
+    {# Inert markup, moved to the body when the modal is first shown (no inline script, for the CSP) #}
+    <template id="wikitsemantics-modal-template">
+        {{ include('@wikitsemantics/answer_modal.html.twig') }}
+    </template>
 {% endif %}
 <div id="wikitsemantics-button-{{ item_type }}-{{ ticket_id }}"
      class="wikitsemantics-button-container"

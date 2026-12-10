@@ -504,6 +504,19 @@ class Config extends CommonDBTM
     }
 
     /**
+     * Whether quoted sources can be read for the answers of the configured application.
+     *
+     * They are not available for the workflow applications. The type is known once the
+     * application has answered (see `getAppTypesToTry()`), so call it after the answer.
+     *
+     * @param string $appIdField Config field name for the app ID
+     */
+    public function hasQuotedSources(string $appIdField = 'app_id_answer'): bool
+    {
+        return $this->getAppType($appIdField) !== self::APP_TYPE_WORKFLOW;
+    }
+
+    /**
      * Get quoted sources for a query execution
      *
      * @param string $queryId The query execution ID
@@ -512,8 +525,7 @@ class Config extends CommonDBTM
      */
     public function getQuotedSources(string $queryId, string $appIdField = 'app_id_answer')
     {
-        // The quoted sources are not available for the workflow applications
-        if ($this->getAppType($appIdField) === self::APP_TYPE_WORKFLOW) {
+        if (!$this->hasQuotedSources($appIdField)) {
             return [];
         }
 

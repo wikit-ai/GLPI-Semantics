@@ -257,6 +257,18 @@ final class ConfigTest extends DbTestCase
         $this->assertSame([], $this->getMockedConfig([], [], Config::APP_TYPE_WORKFLOW)->getQuotedSources('q-1'));
     }
 
+    public function testQuotedSourcesAvailabilityFollowsTheDetectedAppType(): void
+    {
+        $urls = [];
+        $workflow = $this->getMockedConfig($this->getMockedApiFor(Config::APP_TYPE_WORKFLOW, $urls), ['app_id_answer' => 'app-workflow-' . mt_rand()], null, true);
+        $workflow->getAPIAnswer(['query' => 'Printer is down']);
+        $this->assertFalse($workflow->hasQuotedSources());
+
+        $classic = $this->getMockedConfig($this->getMockedApiFor(Config::APP_TYPE_SEMANTICS, $urls), ['app_id_answer' => 'app-classic-' . mt_rand()], null, true);
+        $classic->getAPIAnswer(['query' => 'Printer is down']);
+        $this->assertTrue($classic->hasQuotedSources());
+    }
+
     public function testApiCallReportsHttpErrors(): void
     {
         $config = $this->getMockedConfig([new MockResponse('{"message": "Unauthorized"}', ['http_code' => 401])]);

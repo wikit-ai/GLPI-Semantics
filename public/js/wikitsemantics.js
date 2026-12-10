@@ -349,9 +349,10 @@
         showModal() {
             let modalElement = document.getElementById('popupAnswer');
 
-            // If modal doesn't exist, inject it now from global variable
-            if (!modalElement && window.wikitSemanticsModalHTML) {
-                document.body.insertAdjacentHTML('beforeend', window.wikitSemanticsModalHTML);
+            // If modal doesn't exist, inject it now from the template rendered with the button
+            const modalTemplate = document.getElementById('wikitsemantics-modal-template');
+            if (!modalElement && modalTemplate) {
+                document.body.appendChild(modalTemplate.content.cloneNode(true));
                 modalElement = document.getElementById('popupAnswer');
             }
 
@@ -359,7 +360,7 @@
                 const modal = new bootstrap.Modal(modalElement);
                 modal.show();
             } else {
-                console.error('[WikitSemantics] Modal element #popupAnswer not found in DOM and no global HTML available');
+                console.error('[WikitSemantics] Modal element #popupAnswer not found in DOM and no template available');
             }
         }
 
@@ -416,6 +417,8 @@
 
             let accumulatedText = '';
             let queryId = null;
+            // Sent with the end of the stream: false for the workflow applications, which have no quoted sources
+            let sourcesAvailable = true;
             let spinnerTimeout = null;
             let spinnerVisible = true;
 
@@ -478,8 +481,8 @@
                             btnContainer.appendChild(btnAdd);
                             btnContainer.appendChild(btnClose);
 
-                            // Sources button — only if we have a queryId
-                            if (queryId) {
+                            // Sources button — only if we have a queryId and the application has quoted sources
+                            if (queryId && sourcesAvailable) {
                                 const btnSources = document.createElement('button');
                                 btnSources.className = 'btn btn-outline-info';
                                 btnSources.innerHTML = '<i class="ti ti-book me-1"></i>Sources';
@@ -528,6 +531,9 @@
                                     const data = JSON.parse(line.substring(6));
                                     if (data.queryId && !queryId) {
                                         queryId = data.queryId;
+                                    }
+                                    if (data.sourcesAvailable === false) {
+                                        sourcesAvailable = false;
                                     }
                                     if (data.chunk) {
                                         accumulatedText += data.chunk;

@@ -3,6 +3,12 @@
 All notable changes to the Wikit Semantics plugin will be documented in this file.
 
 
+## [3.2.1] - 2026-12-10
+
+### Fixed
+- Ticket answer suggestion: the **Sources** button is no longer displayed for the workflow applications, which have no quoted sources (it only showed "No sources available for this answer.")
+- Answer modal rendered without an inline script, for the Content-Security-Policy of the next GLPI 12 versions
+
 ## [3.2.0] - 2026-12-03
 
 ### Changed
